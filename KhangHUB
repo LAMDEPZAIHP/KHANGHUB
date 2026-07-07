@@ -1,0 +1,76 @@
+-- BẢN NÉN: VIỀN CẦU VỒNG + THU NHỎ + CHỐNG MẤT KHI CHẾT (ALL-IN-ONE)
+local p = game:GetService("Players").LocalPlayer
+local gui = p:WaitForChild("PlayerGui")
+if gui:FindFirstChild("KHub") then gui.KHub:Destroy() end
+
+local sg = Instance.new("ScreenGui", gui)
+sg.Name = "KHub"
+sg.ResetOnSpawn = false -- ĐÂY! Dòng phép thuật giúp UI không bị mất khi chết
+
+-- Khung chính
+local mf = Instance.new("Frame", sg)
+mf.Size, mf.Position = UDim2.new(0, 300, 0, 310), UDim2.new(0.5, -150, 0.5, -155)
+mf.BackgroundColor3, mf.BorderSizePixel = Color3.new(0.1, 0.1, 0.1), 0
+mf.Active, mf.Draggable, mf.ClipsDescendants = true, true, true -- Bật Clips để thu nhỏ giấu nút
+
+-- Hiệu ứng viền cầu vồng chạy liên tục
+local strk = Instance.new("UIStroke", mf)
+strk.Thickness = 3
+task.spawn(function()
+    local h = 0
+    while task.wait(0.02) and sg.Parent do
+        h = (h + 1) % 360
+        strk.Color = Color3.fromHSV(h/360, 1, 1)
+    end
+end)
+
+-- Thanh tiêu đề
+local tb = Instance.new("Frame", mf)
+tb.Size, tb.BackgroundColor3, tb.BorderSizePixel = UDim2.new(1, 0, 0, 35), Color3.new(0.15, 0.15, 0.15), 0
+
+local tl = Instance.new("TextLabel", tb)
+tl.Size, tl.Position, tl.BackgroundTransparency = UDim2.new(1, -40, 1, 0), UDim2.new(0, 10, 0, 0), 1
+tl.Text, tl.TextColor3, tl.Font, tl.TextSize, tl.TextXAlignment = "🌈 Khang Hub VIP", Color3.new(1,1,1), Enum.Font.GothamBold, 14, 0
+
+-- Nút Thu Nhỏ (-)
+local mb = Instance.new("TextButton", tb)
+mb.Size, mb.Position, mb.BackgroundTransparency = UDim2.new(0, 35, 0, 35), UDim2.new(1, -35, 0, 0), 1
+mb.Text, mb.TextColor3, mb.Font, mb.TextSize = "-", Color3.new(1,1,1), Enum.Font.GothamBold, 24
+
+local isMin = false
+mb.MouseButton1Click:Connect(function()
+    isMin = not isMin
+    mf.Size = isMin and UDim2.new(0, 300, 0, 35) or UDim2.new(0, 300, 0, 310)
+    mb.Text = isMin and "+" or "-"
+end)
+
+-- Nơi chứa các nút tính năng
+local cont = Instance.new("Frame", mf)
+cont.Size, cont.Position, cont.BackgroundTransparency = UDim2.new(1, 0, 1, -35), UDim2.new(0, 0, 0, 35), 1
+Instance.new("UIListLayout", cont).Padding = UDim.new(0, 4)
+
+local function btn(txt, cb)
+    local b = Instance.new("TextButton", cont)
+    b.Size, b.Text, b.TextColor3, b.TextSize = UDim2.new(1, 0, 0, 35), txt, Color3.new(1, 1, 1), 14
+    b.BackgroundColor3, b.Font, b.BorderSizePixel = Color3.new(0.2, 0.2, 0.2), Enum.Font.GothamBold, 0
+    b.MouseButton1Click:Connect(cb)
+end
+
+local function box(txt, cb)
+    local b = Instance.new("TextBox", cont)
+    b.Size, b.PlaceholderText, b.Text, b.TextColor3, b.TextSize = UDim2.new(1, 0, 0, 35), txt, "", Color3.new(1, 1, 0), 14
+    b.BackgroundColor3, b.Font, b.BorderSizePixel = Color3.new(0.12, 0.12, 0.12), Enum.Font.GothamBold, 0
+    b.FocusLost:Connect(function(e) if e then cb(b.Text) end end)
+end
+
+-- ================= CÁC CHỨC NĂNG =================
+btn("❌ ĐÓNG MENU", function() sg:Destroy() end)
+btn("⚡ Bật Script FLY", function() pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.txt"))() end) end)
+btn("📍 Copy Tọa Độ", function() pcall(function() setclipboard(tostring(p.Character.HumanoidRootPart.Position)) end) end)
+box("🏃 Nhập Tốc Độ (Bấm Enter)", function(t) pcall(function() p.Character.Humanoid.WalkSpeed = tonumber(t) end) end)
+box("🦘 Nhập Lực Nhảy (Bấm Enter)", function(t) pcall(function() p.Character.Humanoid.JumpPower, p.Character.Humanoid.UseJumpPower = tonumber(t), true end) end)
+
+local sit, jmp = false, false
+btn("🧎 Bật/Tắt Tự Ngồi", function() sit = not sit; if sit then task.spawn(function() while sit do task.wait(0.1) pcall(function() p.Character.Humanoid.Sit = true end) end end) else pcall(function() p.Character.Humanoid.Sit = false end) end end)
+btn("✨ Bật/Tắt Nhảy Vô Hạn", function() jmp = not jmp end)
+game:GetService("UserInputService").JumpRequest:Connect(function() if jmp then pcall(function() p.Character.Humanoid:ChangeState("Jumping") end) end end)
